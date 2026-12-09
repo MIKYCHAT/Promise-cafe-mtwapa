@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#17120d">
+<title>Promise Cafe Mtwapa | Order Online</title>
+<style>
+:root{--dark:#17120d;--gold:#f4bd35;--red:#b92e20;--cream:#fffaf1;--green:#187447}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#f5f3ef;color:#25211d;font-family:Arial,Helvetica,sans-serif}
+header{background:var(--dark);color:#fff;text-align:center;padding:23px 15px}
+.brand{font-size:clamp(27px,7vw,42px);font-weight:900;letter-spacing:.5px}
+.brand span{color:var(--gold)}
+header p{margin:7px 0 0;color:#eee}
+nav{position:sticky;top:0;z-index:5;background:#292019;display:flex;justify-content:center;gap:22px;padding:13px 8px}
+nav a{color:#fff;text-decoration:none;font-weight:700;font-size:14px}
+.hero{background:linear-gradient(120deg,#21160c,#87321e);color:#fff;text-align:center;padding:38px 16px}
+.hero h1{font-size:clamp(26px,6vw,38px);margin:0 0 10px}
+.hero p{line-height:1.6;max-width:550px;margin:0 auto 18px}
+.btn{border:0;border-radius:9px;padding:13px 17px;font-weight:800;cursor:pointer}
+.btn-gold{background:var(--gold);color:#20180d}
+.btn-dark{background:var(--dark);color:#fff}
+.btn-red{background:var(--red);color:#fff}
+.container{max-width:1050px;margin:auto;padding:18px 14px}
+h2.section{font-size:24px;margin:20px 0 14px}
+.menu-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:13px}
+.food{background:#fff;border-radius:13px;padding:15px;box-shadow:0 3px 13px #0000000c}
+.food .emoji{font-size:34px}
+.food h3{font-size:16px;min-height:38px;margin:8px 0}
+.price{font-size:18px;font-weight:900;color:var(--red)}
+.food button{width:100%;margin-top:11px}
+.platter{margin:22px 0;background:linear-gradient(115deg,#8c251b,#e0a51f);color:#fff;text-align:center;border-radius:16px;padding:23px 15px}
+.platter h2{font-size:30px;margin:0 0 5px}
+.platter .amount{font-size:30px;font-weight:900;color:#fff3b0}
+.platter p{margin:8px 0 15px}
+.panel{background:#fff;padding:18px;border-radius:14px;margin:20px 0;box-shadow:0 3px 13px #0000000b}
+.cart-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid #eee;padding:12px 0}
+.qty{display:flex;align-items:center;gap:9px}
+.qty button{border:0;background:#eee;border-radius:6px;padding:7px 11px;font-weight:bold}
+.total{font-size:23px;font-weight:900;color:var(--red);margin:17px 0}
+label{display:block;font-weight:700;margin:14px 0 6px}
+input,select,textarea{width:100%;padding:13px;border:1px solid #d8d4ce;border-radius:8px;font:inherit;background:#fff}
+textarea{min-height:75px;resize:vertical}
+.full{width:100%;margin-top:12px}
+.small{font-size:13px;color:#6b655e;line-height:1.5}
+.status{padding:11px;border-radius:8px;background:#fff6db;color:#684b00;margin:12px 0;display:none}
+footer{background:var(--dark);color:#fff;text-align:center;padding:25px 15px;line-height:1.8}
+footer strong{color:var(--gold)}
+a{color:inherit}
+@media(min-width:700px){.container{padding:24px}.menu-grid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">PROMISE <span>CAFE</span></div>
+  <h2 style="margin:5px 0">MTWAPA</h2>
+  <p>Good Food • Great Taste • Affordable Prices</p>
+</header>
+<nav>
+  <a href="#home">Home</a><a href="#menu">Menu</a><a href="#cart">Cart</a><a href="#checkout">Checkout</a>
+</nav>
+<section class="hero" id="home">
+  <h1>Delicious food, made with care.</h1>
+  <p>Order your favourite meal from Promise Cafe Mtwapa. Choose takeaway or delivery and send your order directly to us.</p>
+  <button class="btn btn-gold" onclick="document.getElementById('menu').scrollIntoView()">ORDER FOOD</button>
+</section>
+
+<main class="container">
+  <section id="menu">
+    <h2 class="section">Our Food Menu</h2>
+    <div class="menu-grid" id="menuGrid"></div>
+    <div class="platter">
+      <h2>THE 700 PLATTER</h2>
+      <div class="amount">KSh 700</div>
+      <p>Pilau + Chicken + Chips + Samosa</p>
+      <button class="btn btn-gold" onclick="addItem('700 Platter',700)">ADD PLATTER TO CART</button>
+    </div>
+  </section>
+
+  <section class="panel" id="cart">
+    <h2 class="section">Your Cart 🛒</h2>
+    <div id="cartItems">Your cart is empty.</div>
+    <div class="total">Total: KSh <span id="total">0</span></div>
+    <button class="btn btn-dark full" onclick="goCheckout()">CONTINUE TO CHECKOUT</button>
+  </section>
+
+  <section class="panel" id="checkout">
+    <h2 class="section">Checkout</h2>
+    <form id="orderForm">
+      <label for="customerName">Your full name *</label>
+      <input id="customerName" autocomplete="name" required placeholder="Enter your name">
+      <label for="customerPhone">Phone number *</label>
+      <input id="customerPhone" type="tel" autocomplete="tel" required placeholder="07XXXXXXXX">
+      <label for="orderType">Order method *</label>
+      <select id="orderType" onchange="deliveryChanged()">
+        <option value="Delivery">Delivery</option>
+        <option value="Pickup">Pickup at cafe</option>
+      </select>
+      <div id="addressSection">
+        <label for="address">Delivery address / landmark *</label>
+        <textarea id="address" placeholder="Estate, building, house number or nearby landmark"></textarea>
+        <button class="btn full" style="background:#e7f3eb;color:#155b36" type="button" onclick="getLocation()">📍 SHARE MY CURRENT LOCATION</button>
+        <p class="small" id="gpsStatus">You can also enter your delivery address manually.</p>
+      </div>
+      <label for="payment">Payment method *</label>
+      <select id="payment">
+        <option value="M-Pesa on delivery">M-Pesa on delivery</option>
+        <option value="Cash on delivery">Cash on delivery</option>
+        <option value="Pay at cafe">Pay at cafe (pickup)</option>
+      </select>
+      <label for="notes">Special instructions</label>
+      <textarea id="notes" placeholder="For example: less chilli, call when arriving..."></textarea>
+      <div class="small">M-Pesa is currently selected as payment on delivery. This website does not initiate an automatic STK Push payment.</div>
+      <div class="status" id="formStatus" role="status"></div>
+      <button class="btn btn-red full" type="submit">SEND ORDER TO PROMISE CAFE</button>
+    </form>
+  </section>
+  <section class="panel">
+    <h2>Why order from Promise Cafe?</h2>
+    <p>✓ Affordable meals and freshly prepared food</p>
+    <p>✓ Takeaway and delivery orders</p>
+    <p>✓ Convenient WhatsApp ordering</p>
+    <p>✓ Friendly service in Mtwapa</p>
+  </section>
+</main>
+
+<footer>
+  <strong>PROMISE CAFE MTWAPA</strong><br>
+  Naivas Baslea Hotel Road, Mwembeni, Mtwapa<br>
+  Call / WhatsApp: <a href="https://wa.me/254745666104">0745666104</a><br>
+  TikTok: Michael Owino<br>
+  Good Food • Great Taste • Affordable Prices<br>
+  <small>© 2026 Promise Cafe Mtwapa</small>
+</footer>
+
+<!-- Optional Supabase connection: paste your PUBLIC publishable/anon key below.
+     Never put a service_role or secret key in this public HTML file. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "https://guufuyzcjaroxetixwzh.supabase.co";
+const SUPABASE_PUBLIC_KEY = "PASTE_YOUR_SUPABASE_PUBLISHABLE_KEY_HERE";
+const cafeDB = (window.supabase && SUPABASE_PUBLIC_KEY.startsWith("sb_publishable_"))
+  ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLIC_KEY)
+  : null;
+
+const menu = [
+  {name:"Rice Beef",price:250,icon:"🍚"},
+  {name:"Chapati Beef",price:200,icon:"🫓"},
+  {name:"Ugali Beef Wet Fry",price:250,icon:"🍲"},
+  {name:"Ugali Beef Dry Fry",price:300,icon:"🥩"},
+  {name:"Ugali Fish Tilapia",price:400,icon:"🐟"},
+  {name:"Rice Chicken",price:350,icon:"🍗"},
+  {name:"Chips Chicken",price:350,icon:"🍟"},
+  {name:"French Fries",price:150,icon:"🍟"},
+  {name:"3 Pcs Sambusa",price:100,icon:"🥟"},
+  {name:"Pilau",price:200,icon:"🍛"},
+  {name:"Rice Beans",price:150,icon:"🍚"},
+  {name:"Chapati Beans",price:100,icon:"🫓"},
+  {name:"Ugali Chicken Wet Fry",price:350,icon:"🍗"},
+  {name:"Chicken Platter",price:380,icon:"🍗"},
+  {name:"Beef Platter",price:380,icon:"🥘"}
+];
+let cart = [];
+let gpsLocation = "";
+
+function renderMenu(){
+  document.getElementById("menuGrid").innerHTML = menu.map((item,i)=>`
+    <article class="food">
+      <div class="emoji">${item.icon}</div>
+      <h3>${item.name}</h3>
+      <div class="price">KSh ${item.price}</div>
+      <button class="btn btn-dark" onclick="addItemByIndex(${i})">+ ADD TO CART</button>
+    </article>`).join("");
+}
+function addItemByIndex(i){addItem(menu[i].name,menu[i].price)}
+function addItem(name,price){
+  const found=cart.find(x=>x.name===name);
+  if(found) found.qty++; else cart.push({name,price,qty:1});
+  renderCart();
+}
+function renderCart(){
+  const box=document.getElementById("cartItems");
+  if(!cart.length){box.textContent="Your cart is empty."}
+  else{
+    box.innerHTML=cart.map((item,i)=>`
+      <div class="cart-row">
+        <div><strong>${item.name}</strong><br><span class="small">KSh ${item.price} each</span></div>
+        <div class="qty">
+          <button type="button" aria-label="Remove one" onclick="changeQty(${i},-1)">−</button>
+          <strong>${item.qty}</strong>
+          <button type="button" aria-label="Add one" onclick="changeQty(${i},1)">+</button>
+        </div>
+        <strong>KSh ${item.price*item.qty}</strong>
+      </div>`).join("");
+  }
+  document.getElementById("total").textContent=cart.reduce((s,x)=>s+x.price*x.qty,0);
+}
+function changeQty(i,n){cart[i].qty+=n;if(cart[i].qty<=0)cart.splice(i,1);renderCart()}
+function goCheckout(){
+  if(!cart.length){alert("Please add food to your cart first.");return}
+  document.getElementById("checkout").scrollIntoView({behavior:"smooth"});
+}
+function deliveryChanged(){
+  const pickup=document.getElementById("orderType").value==="Pickup";
+  document.getElementById("addressSection").style.display=pickup?"none":"block";
+  document.getElementById("address").required=!pickup;
+}
+function getLocation(){
+  const status=document.getElementById("gpsStatus");
+  if(!navigator.geolocation){status.textContent="GPS is not supported. Enter your address manually.";return}
+  status.textContent="Getting your location… Please allow location access.";
+  navigator.geolocation.getCurrentPosition(pos=>{
+    gpsLocation=`https://www.google.com/maps?q=${pos.coords.latitude},${pos.coords.longitude}`;
+    status.innerHTML='Location captured. <a target="_blank" rel="noopener" href="'+gpsLocation+'">View map</a>';
+  },()=>{status.textContent="Could not get location. Please enter your address manually."},{enableHighAccuracy:true,timeout:15000});
+}
+document.getElementById("orderForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  if(!cart.length){alert("Your cart is empty. Please choose food first.");return}
+  const name=document.getElementById("customerName").value.trim();
+  const phone=document.getElementById("customerPhone").value.trim();
+  const type=document.getElementById("orderType").value;
+  const address=document.getElementById("address").value.trim();
+  const payment=document.getElementById("payment").value;
+  const notes=document.getElementById("notes").value.trim();
+  if(!name||!phone||(type==="Delivery"&&!address)){alert("Please complete all required fields.");return}
+  const total=cart.reduce((s,x)=>s+x.price*x.qty,0);
+  const status=document.getElementById("formStatus");
+  status.style.display="block";
+  status.textContent="Preparing your order…";
+  let orderId=null;
+
+  if(cafeDB){
+    const {data,error}=await cafeDB.from("cafe_orders").insert([{
+      customer_name:name,customer_phone:phone,order_type:type,
+      delivery_address:type==="Delivery"?address:null,
+      gps_location:gpsLocation||null,payment_method:payment,
+      order_items:cart.map(x=>({name:x.name,price:x.price,quantity:x.qty})),
+      total_amount:total,special_instructions:notes||null
+    }]).select("id").single();
+    if(error){
+      console.error(error);
+      status.textContent="Online order saving failed. You can still send the order by WhatsApp.";
+    }else{orderId=data.id}
+  }
+
+  let msg="🍽️ NEW PROMISE CAFE ORDER\n";
+  if(orderId!==null)msg+="Order ID: "+orderId+"\n";
+  msg+="Customer: "+name+"\nPhone: "+phone+"\nOrder type: "+type+"\n";
+  if(type==="Delivery")msg+="Address: "+address+"\n";
+  if(gpsLocation)msg+="GPS: "+gpsLocation+"\n";
+  msg+="\nFOOD ORDER:\n";
+  cart.forEach(x=>msg+=`${x.name} x ${x.qty} = KSh ${x.price*x.qty}\n`);
+  msg+=`\nTOTAL: KSh ${total}\nPayment: ${payment}\nInstructions: ${notes||"None"}\n\nPlease confirm my order. Thank you!`;
+
+  const whatsappURL="https://wa.me/254745666104?text="+encodeURIComponent(msg);
+  const win=window.open(whatsappURL,"_blank");
+  if(!win)window.location.href=whatsappURL;
+  status.textContent=orderId!==null
+    ?"Order saved successfully. WhatsApp is opening so you can send it to the cafe."
+    :"WhatsApp is opening. Please press Send to submit your order to the cafe.";
+});
+renderMenu();renderCart();deliveryChanged();
+</script>
+</body>
+</html>
